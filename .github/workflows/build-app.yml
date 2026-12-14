@@ -51,8 +51,8 @@ jobs:
           export KEYSTORE_FILE="$RUNNER_TEMP/glow.jks"
           trap 'rm -f "$KEYSTORE_FILE"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
-          export VERSION_NAME="${GITHUB_REF_NAME#v}"
-          test "$VERSION_NAME" = "$(node -p 'require("./package.json").version')"
+          export VERSION_NAME="$(node -p 'require("./package.json").version')"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then test "$VERSION_NAME" = "${GITHUB_REF_NAME#v}"; fi
           export VERSION_CODE="$(node -p 'const [a,b,c]=process.env.VERSION_NAME.split(".").map(Number); a*1000000+b*1000+c')"
           python3 scripts/native-android.py
           GLOW_OFFICIAL=1 python3 scripts/configure-android.py
