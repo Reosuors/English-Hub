@@ -15,9 +15,16 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.util.ArrayList;
+import java.util.Locale;
+import android.speech.tts.TextToSpeech;
 
 @CapacitorPlugin(name="GlowSpeech",permissions={@Permission(alias="mic",strings={Manifest.permission.RECORD_AUDIO})})
 public class GlowSpeechPlugin extends Plugin {
+    private TextToSpeech voice;
+    private boolean ready=false;
+    @Override public void load(){getActivity().runOnUiThread(()->voice=new TextToSpeech(getContext(),status->{ready=status==TextToSpeech.SUCCESS&&voice!=null&&voice.setLanguage(Locale.UK)>=TextToSpeech.LANG_AVAILABLE;}));}
+    @PluginMethod public void say(PluginCall c){getActivity().runOnUiThread(()->{var result=new JSObject();boolean ok=false;if(ready&&voice!=null){voice.setSpeechRate(c.getFloat("rate",1f));ok=voice.speak(c.getString("text",""),TextToSpeech.QUEUE_FLUSH,null,"glow")!=TextToSpeech.ERROR;}result.put("ok",ok);c.resolve(result);});}
+    @PluginMethod public void silence(PluginCall c){getActivity().runOnUiThread(()->{if(voice!=null)voice.stop();c.resolve();});}
     private SpeechRecognizer recognizer;
     private PluginCall active;
     private String requested = "";
@@ -56,6 +63,6 @@ public class GlowSpeechPlugin extends Plugin {
     @PluginMethod public void stop(PluginCall c){getActivity().runOnUiThread(()->{if(requested.equals(c.getString("id",""))){if(recognizer!=null)recognizer.stopListening();else requested="";}c.resolve();});}
     @PluginMethod public void cancel(PluginCall c){getActivity().runOnUiThread(()->{if(requested.equals(c.getString("id",""))){requested="";cancelActive();}c.resolve();});}
     @Override protected void handleOnPause(){if(recognizer!=null){requested="";cancelActive();}}
-    @Override protected void handleOnDestroy(){requested="";cancelActive();}
+    @Override protected void handleOnDestroy(){requested="";cancelActive();if(voice!=null){voice.shutdown();voice=null;}}
     static void reply(PluginCall c,String text,String err){var obj=new JSObject();obj.put("text",text);obj.put("error",err);c.resolve(obj);}
 }

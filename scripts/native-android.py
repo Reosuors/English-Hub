@@ -19,8 +19,9 @@ if not any(x.get(A('name'))=='android.permission.RECORD_AUDIO' for x in root.fin
 queries = root.find('queries')
 if queries is None:
     queries = tree.SubElement(root,'queries')
-if not any(x.get(A('name'))=='android.speech.RecognitionService' for x in queries.findall('intent/action')):
-    tree.SubElement(tree.SubElement(queries,'intent'),'action',{A('name'):'android.speech.RecognitionService'})
+for service in ('android.speech.RecognitionService','android.intent.action.TTS_SERVICE'):
+    if not any(x.get(A('name'))==service for x in queries.findall('intent/action')):
+        tree.SubElement(tree.SubElement(queries,'intent'),'action',{A('name'):service})
 app = root.find('application')
 app.set(A('icon'),'@drawable/glow_launcher');app.set(A('roundIcon'),'@drawable/glow_launcher')
 draw=main/'res/drawable-nodpi';draw.mkdir(exist_ok=True);shutil.copy2(base/'icons/icon-512.png',draw/'glow_launcher.png')
@@ -45,6 +46,8 @@ if os.environ.get('GLOW_PREVIEW')=='1':
         code=code.replace('buildTypes {','buildTypes {\n        debug { applicationIdSuffix ".preview" }',1)
         gradle.write_text(code)
     code=gradle.read_text()
-    if 'debug { versionNameSuffix' not in code:
-        code=code.replace('debug { applicationIdSuffix ".preview" }','debug { versionNameSuffix "-preview.3"; applicationIdSuffix ".preview" }').replace('versionCode 1','versionCode 3')
-        gradle.write_text(code)
+    import re
+    count=int(os.environ.get('GLOW_PREVIEW_VERSION','5'))
+    code=re.sub(r'debug \{ (?:versionNameSuffix "-preview\.\d+"; )?applicationIdSuffix "\.preview" \}', f'debug {{ versionNameSuffix "-preview.{count}"; applicationIdSuffix ".preview" }}',code)
+    code=re.sub(r'versionCode \d+',f'versionCode {count}',code)
+    gradle.write_text(code)

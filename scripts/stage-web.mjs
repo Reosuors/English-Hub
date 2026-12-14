@@ -12,6 +12,7 @@ const WEB_ENTRIES = [
   'release-assets.json',
   'classic.html',
   'art',
+  'audio',
   'manifest.json',
   'sw.js',
   'icon.svg',

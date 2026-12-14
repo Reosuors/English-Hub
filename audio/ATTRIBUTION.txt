@@ -1,0 +1,3 @@
+Short British English practice clips, generated for Glow English with Piper en_GB-cori-medium. No learner recordings are bundled.
+Model card: https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD
+Voice: Cori Samuel (reader 92), LibriVox. Model based on Hi-Fi Multi-Speaker English TTS Dataset, NVIDIA Corporation, CC BY 4.0: https://www.openslr.org/109/ and https://creativecommons.org/licenses/by/4.0/ .

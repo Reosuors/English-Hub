@@ -254,7 +254,7 @@ main{min-width:0}
 footer.foot{padding:1.5rem 0 .5rem; text-align:center}
 </style>
 <link rel="stylesheet" href="css/glow.css"/><link rel="stylesheet" href="css/keyboard.css"/>
-<script defer src="js/keyboard.js"></script><script src="js/glow-progress.js"></script><script src="js/glow-speaking.js"></script>
+<script defer src="js/keyboard.js"></script><script src="js/glow-progress.js"></script><script src="js/glow-speaking.js"></script><script src="js/glow-audio.js"></script>
 </head>
 <body>
 <a href="#view-home" class="skip-link">Skip to learning</a>
@@ -488,13 +488,12 @@ footer.foot{padding:1.5rem 0 .5rem; text-align:center}
       <div class="result-box glass" id="write-result"></div>
     </div>
 
-    <div class="tpanel hidden" id="tp-chat">
-      <div class="g-rolebar"><label for="role-choice">Situation</label><select id="role-choice"></select><button class="btn small" id="role-replay" type="button">▶ Hear prompt</button><button class="btn small" id="role-hint" type="button">Hint</button></div><p class="small" id="role-status" aria-live="polite"></p><div class="chatlog" id="chat-log" role="log" aria-live="polite"></div>
-      <div style="display:flex; gap:.5rem; margin-top:.7rem">
-        <input type="text" id="chat-input" placeholder="Chat in English…" />
-        <button class="btn" id="chat-mic" onclick="chatMic()" aria-label="Speak your message">🎙</button>
-        <button class="btn primary" onclick="chatSend()">Send</button>
-      </div>
+    <div class="tpanel hidden" id="tp-chat"><details class="role-tools"><summary>Other practice tools</summary><div class="g-home-actions"><button class="btn small" onclick="tutorTab('speak')">Free speaking</button><button class="btn small" onclick="tutorTab('ask')">Ask</button><button class="btn small" onclick="tutorTab('write')">Writing</button><button class="btn small" onclick="tutorTab('word')">Words</button></div></details>
+      <label class="small" for="role-choice">Choose a situation</label><select id="role-choice"></select>
+      <div class="card glass role-current"><p class="g-kicker" id="role-status" aria-live="polite"></p><p class="small" id="role-mic-state" aria-live="polite"></p><h3 id="role-prompt"></h3><button class="btn primary" id="role-replay" type="button">▶ Play voice</button><details class="role-help"><summary>Help in Arabic · مساعدة</summary><p id="role-ar" dir="rtl" lang="ar"></p></details></div>
+      <div id="role-feedback" aria-live="polite"></div>
+      <div id="role-answer"><button class="btn primary" id="chat-mic" onclick="chatMic()" aria-label="Speak your message">🎙 Speak</button><details id="role-type"><summary>Type instead</summary><div class="g-home-actions"><input type="text" id="chat-input" placeholder="Your answer" maxlength="300" aria-label="Your answer"><button class="btn" onclick="chatSend()">Check</button></div></details></div>
+      <details class="role-help"><summary>Conversation history</summary><div class="chatlog" id="chat-log" role="log"></div></details>
     </div>
 
     <div class="tpanel hidden" id="tp-word">
@@ -974,19 +973,22 @@ function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 /* ================= SPEECH ================= */
 function britVoice(){ try{ const vs=speechSynthesis.getVoices(); return vs.find(v=>v.lang==="en-GB")||vs.find(v=>v.lang&&v.lang.startsWith("en-GB"))||vs.find(v=>v.lang&&v.lang.startsWith("en")); }catch(e){ return null; } }
 if("speechSynthesis" in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices(); }
+let glowPlayer=null, audioTurn=0;
+function stopPlayback(){audioTurn++;if(glowPlayer){glowPlayer.pause();glowPlayer.removeAttribute('src');glowPlayer.load();glowPlayer=null;}if('speechSynthesis' in window)speechSynthesis.cancel();window.Capacitor?.Plugins?.GlowSpeech?.silence?.().catch(()=>{});}
 function speakText(text){
-  if(!("speechSynthesis" in window)){ toast("No speech playback is available on this device."); return; }
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text); u.lang="en-GB"; u.rate=parseFloat(S.rate||"1");
-  const v=britVoice(); if(v) u.voice=v;
-  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))toast('Voice playback is unavailable. You can read the text instead.');};
-  speechSynthesis.speak(u);
+  stopPlayback();const turn=audioTurn;
+  function fallback(){if(turn!==audioTurn)return;const native=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.GlowSpeech;if(native){native.say({text:String(text).slice(0,4000),rate:Number(S.rate||1)}).then(r=>{if(turn===audioTurn&&!r.ok)toast('Voice unavailable. Open the Android text-to-speech settings and install an English (UK) voice, or use one of the built-in audio exercises.');}).catch(()=>{if(turn===audioTurn)toast('Voice playback is unavailable.');});return;}
+    if(!('speechSynthesis' in window)){toast('No speech playback is available on this device.');return;}
+    const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=Number(S.rate||1);const v=britVoice();if(v)u.voice=v;u.onerror=e=>{if(turn===audioTurn&&!['canceled','interrupted'].includes(e.error))toast('Device voice is unavailable. Try a built-in audio exercise.');};speechSynthesis.speak(u);
+  }
+  if(!GLOW_AUDIO[text]){fallback();return;}
+  const a=new Audio(GLOW_AUDIO[text]);glowPlayer=a;a.playbackRate=Number(S.rate||1);a.play().catch(fallback);
 }
 let mic=null;
 function stopMic(){if(!mic)return;const m=mic;mic=null;m.reset();try{m.cancel();}catch{}}
 function listen(btn, cb, status=document.getElementById('mic-status')){
   if(mic?.btn===btn){mic.finish();return;}
-  stopMic(); if('speechSynthesis' in window)speechSynthesis.cancel();
+  stopMic(); stopPlayback();
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition, native=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.GlowSpeech;
   const say=m=>{if(status)status.textContent=m;else if(m)toast(m);};
   if(!SR&&!native){say('Speech-to-text is unavailable here. Try voice playback or type your reply.');return;}
@@ -1009,7 +1011,7 @@ function showView(v,{back=false}={}){
   if(!S.name && v!=='onboard') v='onboard';
   if(!back&&currentView&&currentView!==v&&currentView!=='onboard'){viewTrail.push({view:currentView,section:currentSection,lesson:currentLesson});if(viewTrail.length>25)viewTrail.shift();}
   currentView=v;
-  window.glowHideKeys?.(); stopMic(); clearRecording(); closeSheet();
+  window.glowHideKeys?.(); stopMic(); stopPlayback(); clearRecording(); closeSheet();
   document.body.dataset.glowView=v;
   document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id==='view-'+v));
   document.querySelectorAll('.dock [data-nav], [data-snav]').forEach(b=>{const on=(b.dataset.nav||b.dataset.snav)===v;b.classList.toggle('act',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -1091,6 +1093,9 @@ function openLesson(sec,i,back=false){
   else if(sec==="spelling"){ const p=PAIRS[i]; h='<span class="lvl">Spelling Pairs</span><h2 style="margin:.6rem 0">'+esc(p[0])+" / "+esc(p[1])+'</h2><div class="exbox prose"><p><strong>'+esc(p[0])+'</strong> — '+esc(p[2])+'</p><p><strong>'+esc(p[1])+'</strong> — '+esc(p[3])+'</p></div>'+quizHTML("spelling-"+i,"Fill the gap: "+p[4],[p[0],p[1]], (p[5].toLowerCase()===p[0]?0:1), "The correct word is ‘"+p[5]+"’.")+completeBtn(sec,i); }
   else if(sec==="life"){ const r=LIFE[i]; h='<span class="lvl">Real-Life English</span><h2 style="margin:.6rem 0">'+esc(r[0])+'</h2><h3 style="margin:.8rem 0 .3rem">Say it like this</h3><div class="exbox">'+r[1].map(p=>"<p>• "+esc(p)+"</p>").join("")+'</div><h3 style="margin:.8rem 0 .3rem">Mini dialogue</h3><div class="exbox prose">'+esc(r[2])+'</div><button class="btn" onclick="speakText(SAYREG[regSay(r[2])])">🔊 Hear the dialogue</button> <button class="btn coral" onclick="openTutor(\'chat\')">💬 Practise in chat</button>'+completeBtn(sec,i); }
   B.innerHTML=h;
+  const instructions={grammar:['Read the rule. Then choose one answer.','اقرأ القاعدة ثم اختر إجابة واحدة.'],reading:['Read the short text. Then pick the answer.','اقرأ النص القصير ثم اختر الإجابة.'],listening:['Play the audio first. Then choose an answer.','استمع أولاً، ثم اختر الإجابة.'],speaking:['Listen to an example. Then say it aloud.','استمع إلى المثال ثم قل الجملة بصوت عالٍ.'],writing:['Read the task. Then write your own answer.','اقرأ المطلوب ثم اكتب إجابتك.'],spelling:['Look at the words. Pick the one that fits.','انظر إلى الكلمتين واختر المناسبة.'],first:['Read the example and listen to it.','اقرأ المثال واستمع إليه.'],life:['Read the phrases, then hear the conversation.','اقرأ العبارات ثم استمع إلى المحادثة.']};
+  const h2=B.querySelector('h2');if(h2&&instructions[sec]){const [en,ar]=instructions[sec],tip=document.createElement('div');tip.className='lesson-steps';tip.innerHTML=`<p>${en}</p><details><summary>Instructions in Arabic · شرح بالعربي</summary><p lang="ar" dir="rtl">${ar}</p></details>`;h2.after(tip);}
+  const quiz=B.querySelector('.qbox');if(quiz){const extras=Array.from(B.children).filter(el=>el.matches('button')&&!el.classList.contains('primary'));if(extras.length){const d=document.createElement('details');d.className='lesson-more';d.innerHTML='<summary>Extra help</summary>';extras.forEach(x=>d.append(x));quiz.after(d);}}
   showView("lesson",{back}); currentLesson=[sec,i];
 }
 
@@ -1234,8 +1239,8 @@ function openTutor(tab, prefill){
   }
   if(tab==="chat" && !document.getElementById("chat-log").children.length) chatStart();
 }
-function closeTutor(){ stopMic(); window.glowHideKeys?.(); document.querySelector(".layout").inert=false;document.querySelector(".dock").inert=false; document.getElementById("tutor").classList.remove("open"); if("speechSynthesis" in window) speechSynthesis.cancel(); }
-function tutorTab(t){ stopMic(); window.glowHideKeys?.();
+function closeTutor(){ stopMic(); stopPlayback(); window.glowHideKeys?.(); document.querySelector(".layout").inert=false;document.querySelector(".dock").inert=false; document.getElementById("tutor").classList.remove("open"); if("speechSynthesis" in window) speechSynthesis.cancel(); }
+function tutorTab(t){ stopMic();stopPlayback(); document.getElementById('tutor').dataset.tool=t; window.glowHideKeys?.();
   document.querySelectorAll("#tutor-tabs button").forEach(b=>b.classList.toggle("act", b.dataset.tab===t));
   document.querySelectorAll(".tpanel").forEach(p=>p.classList.add("hidden"));
   document.getElementById("tp-"+t).classList.remove("hidden");
@@ -1330,22 +1335,23 @@ function checkWriting(){
   addXP(10);
 }
 
-let roleStep=0, roleMiss=0;
-const roleChoice=document.getElementById('role-choice');
-for(const [key,r] of Object.entries(GlowSpeech.roles)) roleChoice.add(new Option(r.label,key));
-const role=()=>GlowSpeech.roles[roleChoice.value];
-const currentTurn=()=>role().steps[roleStep];
-function chatStart(){roleStep=0;roleMiss=0;document.getElementById('chat-log').replaceChildren();document.getElementById('role-status').textContent=role().who+' · Turn 1 of '+role().steps.length;chatAdd('tutor',currentTurn()[0]);}
-function chatAdd(who,text){const log=document.getElementById('chat-log');const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function chatSend(){const inp=document.getElementById('chat-input'),v=inp.value.trim();if(!v)return;inp.value='';const turn=currentTurn(),status=document.getElementById('role-status');if(!turn){chatStart();return;}chatAdd('me',v);
- if(!turn[1].test(v) && roleMiss++===0){chatAdd('tutor','Could you say that another way?');status.textContent='Try again, or use Hint for an example.';speakText('Could you say that another way?');return;}
- if(roleMiss>0&&!turn[1].test(v))chatAdd('tutor','One option is: '+turn[2]);
- roleMiss=0;roleStep++;const next=currentTurn();if(next){status.textContent=role().who+' · Turn '+(roleStep+1)+' of '+role().steps.length;chatAdd('tutor',next[0]);speakText(next[0]);}else{status.textContent='Conversation complete. Choose another situation or send to restart.';chatAdd('tutor',role().end);speakText(role().end);addXP(10);}}
-roleChoice.onchange=()=>{stopMic();chatStart();};
+let roleStep=0, roleReady=false;
+const roleChoice=document.getElementById('role-choice'),roleResult=document.getElementById('role-feedback'),roleAnswer=document.getElementById('role-answer');
+for(const [key,r] of Object.entries(GlowSpeech.roles))roleChoice.add(new Option(r.label,key));
+const role=()=>GlowSpeech.roles[roleChoice.value], currentTurn=()=>role().steps[roleStep];
+function chatStart(){stopMic();roleStep=0;roleReady=false;document.getElementById('chat-log').replaceChildren();drawTurn(false);}
+function chatAdd(who,text){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;document.getElementById('chat-log').append(d);}
+function drawTurn(play){document.getElementById('role-mic-state').textContent='';const turn=currentTurn(),line=turn?.[0]||role().end;roleResult.replaceChildren();roleReady=false;roleAnswer.hidden=!turn;document.getElementById('role-type').open=false;document.getElementById('role-prompt').textContent=line;document.getElementById('role-status').textContent=turn?role().who+' · '+(roleStep+1)+' of '+role().steps.length:'Conversation complete';document.getElementById('role-ar').textContent=turn?GlowSpeech.tips[roleChoice.value][roleStep][0]:'انتهت المحادثة. جرّب موقفاً آخر.';chatAdd('tutor',line);if(play)speakText(line);}
+function chatSend(spoken=false,transcript=''){const inp=document.getElementById('chat-input'),v=(spoken?transcript:inp.value).trim();if(!v||!currentTurn()||roleReady)return;inp.value='';chatAdd('me',v);const f=GlowSpeech.feedback(roleChoice.value,roleStep,v);document.getElementById('role-mic-state').textContent='';roleReady=f.ok;roleAnswer.hidden=true;roleResult.innerHTML=`<div class="card glass role-feedback"><h3>${f.ok?'✓ Good answer':'Try once more'}</h3><p class="small">${spoken?'I heard':'You wrote'}: “${esc(v)}”</p><p>${esc(f.note)}</p><p><strong>${f.ok?'Another natural way':'Try saying'}:</strong> “${esc(f.example)}”</p><button class="btn small" data-example>▶ Hear example</button> <button class="btn primary" data-role-next>${f.ok?'Continue →':'Try again'}</button>${f.ok?'':' <button class="btn small" data-role-skip>Skip this turn</button>'}</div>`;
+ roleResult.querySelector('[data-example]').onclick=()=>speakText(f.example);
+ const next=()=>{roleStep++;if(!currentTurn()&&f.ok)addXP(5);drawTurn(true);};
+ roleResult.querySelector('[data-role-next]').onclick=()=>{if(f.ok)next();else{roleResult.replaceChildren();roleAnswer.hidden=false;document.getElementById('chat-mic').focus();}};
+ const skip=roleResult.querySelector('[data-role-skip]');if(skip)skip.onclick=next;
+ speakText(f.example);}
+roleChoice.onchange=()=>{chatStart();speakText(currentTurn()[0]);};
 document.getElementById('role-replay').onclick=()=>{stopMic();speakText(currentTurn()?.[0]||role().end);};
-document.getElementById('role-hint').onclick=()=>{if(currentTurn())document.getElementById('role-status').textContent='Try: '+currentTurn()[2];};
 document.getElementById('chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')chatSend();});
-function chatMic(){listen(document.getElementById('chat-mic'), heard=>{document.getElementById('chat-input').value=heard;chatSend();},document.getElementById('role-status'));}
+function chatMic(){listen(document.getElementById('chat-mic'),heard=>chatSend(true,heard),document.getElementById('role-mic-state'));}
 
 function wordHelp(){
   const q=document.getElementById("word-input").value.trim().toLowerCase();
