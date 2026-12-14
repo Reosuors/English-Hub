@@ -1,0 +1,10 @@
+const GLOW_BASICS = [
+ {title:'Say your name',pattern:'My name is + your name.',model:'Hello. My name is Sam.',words:['My','name','is','Sam.'],choices:['name','live','please'],gap:'My ___ is Sam.',key:0,note:'Say “My name is” before your name.'},
+ {title:'Ask for help',pattern:'Start with “Excuse me”. Then ask for help.',model:'Excuse me. Can you help me, please?',words:['Can','you','help','me?'],choices:['help','time','thank'],gap:'Can you ___ me?',key:0,note:'Use “help” when you need someone to show you or explain.'},
+ {title:'Say where you live',pattern:'I live in + a place.',model:'I live in Manchester.',words:['I','live','in','Manchester.'],choices:['to','in','on'],gap:'I live ___ Manchester.',key:1,note:'Use “in” before a city or country.'},
+ {title:'Tell the time',pattern:'Half past means 30 minutes after the hour.',model:'The class starts at half past nine.',words:['It','is','half','past','nine.'],choices:['9:00','9:30','10:30'],gap:'What does “half past nine” mean?',key:1,note:'Nine plus thirty minutes is 9:30.'},
+ {title:'Ask the price',pattern:'Use “How much” to ask about the price.',model:'How much is this, please?',words:['How','much','is','this?'],choices:['many','much','long'],gap:'How ___ is this?',key:1,note:'“How much” asks about money. “How many” asks for a number.'},
+ {title:'Say what you need',pattern:'I need + a thing. I need to + an action.',model:'I need to buy a ticket.',words:['I','need','to','buy','a','ticket.'],choices:['to','at','with'],gap:'I need ___ buy a ticket.',key:0,note:'Use “to” before the action word “buy”.'},
+ {title:'Ask someone to repeat',pattern:'“Could you” is a polite way to ask someone to do something.',model:'Could you say that again, please?',words:['Could','you','say','that','again?'],choices:['sometimes','ago','again'],gap:'Could you say that ___?',key:2,note:'“Again” means one more time.'},
+ {title:'Ask for directions',pattern:'Start with “Excuse me”. Then ask “Where is…?”',model:'Excuse me. Where is the bus stop?',words:['Where','is','the','bus','stop?'],choices:['Where','When','Who'],gap:'___ is the bus stop?',key:0,note:'“Where” asks about a place.'}
+];

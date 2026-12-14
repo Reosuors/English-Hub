@@ -300,7 +300,7 @@ footer.foot{padding:1.5rem 0 .5rem; text-align:center}
         <div class="card glass g-continue"><img class="g-goal-art" src="art/target.png" alt=""/><div><h3>Daily Goal</h3><p class="small" id="goal-text"></p><div class="bar"><i id="daily-fill"></i></div></div><button class="btn primary" id="next-lesson-btn">▶ Start</button></div>
         <button class="card glass g-tip press" onclick="showView('practice')"><img src="art/bulb.png" alt=""/><span><b>Quick Tip</b><small>Practice a little every day. It makes a big difference!</small></span><span aria-hidden="true">➜</span></button>
         <p class="small" id="next-lesson-text"></p>
-        <div class="g-home-actions"><button class="btn" onclick="showView('path')">My learning path</button><button class="btn" id="home-mic">Open voice coach</button></div>
+        <div class="g-home-actions"><button class="btn" onclick="showView('starter')">Start here · Beginner</button><button class="btn" id="home-mic">Open voice coach</button></div>
         <div class="grid c2 g-extra">
           <div class="card glass">
             <h3>Word of the day</h3>
@@ -325,7 +325,7 @@ footer.foot{padding:1.5rem 0 .5rem; text-align:center}
         <p class="small" style="margin-bottom:1rem">Choose a skill, or find a lesson by name.</p>
         <input type="search" id="global-search" placeholder="Search lessons, words and idioms…" aria-label="Search lessons, words and idioms" />
         <div id="search-results" style="margin-top:.8rem"></div>
-        <div class="g-home-actions g-extra"><button class="btn" onclick="showView('path')">My path</button><button class="btn" onclick="showView('practice')">Practice tools</button></div>
+        <div class="g-home-actions g-extra"><button class="btn" onclick="showView('starter')">Start here</button><button class="btn" onclick="showView('path')">My path</button><button class="btn" onclick="showView('practice')">Practice tools</button></div>
         <div class="grid c2" id="learn-sections" style="margin-top:1rem"></div>
       </section>
 
@@ -337,6 +337,7 @@ footer.foot{padding:1.5rem 0 .5rem; text-align:center}
         <div id="section-body"></div>
       </section>
 
+      <section class="view" id="view-starter"><header class="g-title"><div><p class="g-kicker">BEGINNER PATH</p><h1>Start here</h1><p class="small">Learn one useful sentence at a time.</p></div></header><div id="starter-body"></div></section>
       <!-- LESSON -->
       <section class="view" id="view-lesson">
         <div class="backrow"><button class="btn small" id="lesson-back">← Back</button></div>
@@ -490,7 +491,7 @@ footer.foot{padding:1.5rem 0 .5rem; text-align:center}
 
     <div class="tpanel hidden" id="tp-chat"><details class="role-tools"><summary>Other practice tools</summary><div class="g-home-actions"><button class="btn small" onclick="tutorTab('speak')">Free speaking</button><button class="btn small" onclick="tutorTab('ask')">Ask</button><button class="btn small" onclick="tutorTab('write')">Writing</button><button class="btn small" onclick="tutorTab('word')">Words</button></div></details>
       <label class="small" for="role-choice">Choose a situation</label><select id="role-choice"></select>
-      <div class="card glass role-current"><p class="g-kicker" id="role-status" aria-live="polite"></p><p class="small" id="role-mic-state" aria-live="polite"></p><h3 id="role-prompt"></h3><button class="btn primary" id="role-replay" type="button">▶ Play voice</button><details class="role-help"><summary>Help in Arabic · مساعدة</summary><p id="role-ar" dir="rtl" lang="ar"></p></details></div>
+      <div class="card glass role-current"><p class="g-kicker" id="role-status" aria-live="polite"></p><p class="small" id="role-mic-state" aria-live="polite"></p><h3 id="role-prompt"></h3><button class="btn primary" id="role-replay" type="button">▶ Play voice</button><details class="role-help"><summary>Hint</summary><p id="role-hint-text"></p></details></div>
       <div id="role-feedback" aria-live="polite"></div>
       <div id="role-answer"><button class="btn primary" id="chat-mic" onclick="chatMic()" aria-label="Speak your message">🎙 Speak</button><details id="role-type"><summary>Type instead</summary><div class="g-home-actions"><input type="text" id="chat-input" placeholder="Your answer" maxlength="300" aria-label="Your answer"><button class="btn" onclick="chatSend()">Check</button></div></details></div>
       <details class="role-help"><summary>Conversation history</summary><div class="chatlog" id="chat-log" role="log"></div></details>
@@ -919,7 +920,7 @@ const PLACEMENT=[
 
 const SENTENCES=["I would like a cup of tea, please.","The train to London leaves at half past nine.","Could you tell me the way to the station?","She has lived in Manchester since twenty twenty.","It is raining, so do not forget your umbrella.","We are going to visit my grandmother this weekend.","How much does this jacket cost?","Thank you very much for your help."];
 </script>
-<script src="js/glow-lessons.js"></script>
+<script src="js/glow-lessons.js"></script><script src="js/glow-beginners.js"></script>
 <script>for(const [k,a] of Object.entries({grammar:GRAMMAR,reading:READING,listening:LISTENING,speaking:SPEAKING,writing:WRITING,life:LIFE})) a.push(...GLOW_NEW[k]);
 for(const [k,a,unit] of [['grammar',GRAMMAR,'lessons'],['reading',READING,'texts'],['listening',LISTENING,'dialogues'],['speaking',SPEAKING,'topics'],['writing',WRITING,'tasks'],['life',LIFE,'situations']]) SECTIONS.find(x=>x.id===k).count=a.length+' '+unit;</script>
 <script>
@@ -932,7 +933,7 @@ function rollDay(){ if(S.today!==todayStr()){ S.today=todayStr(); S.todayXP=0; }
 rollDay();
 function activeStreak(){return GlowProgress.streak(S.streak,S.lastDay);}
 function saveWidget(){ const w=window.Capacitor?.Plugins?.GlowProgress; if(w?.update) w.update({xp:S.xp, streak:S.streak, lastDay:S.lastDay, today:S.today, todayXP:S.todayXP, lessons:Object.keys(S.done).length, total:lessonTotal(), theme:document.documentElement.dataset.glow||'violet'}).catch(()=>{}); }
-function lessonTotal(){return GRAMMAR.length+READING.length+LISTENING.length+SPEAKING.length+WRITING.length+PAIRS.length+FIRST.length+LIFE.length;}
+function lessonTotal(){return GRAMMAR.length+READING.length+LISTENING.length+SPEAKING.length+WRITING.length+PAIRS.length+FIRST.length+LIFE.length+GLOW_BASICS.length;}
 function exportGlow(){const blob=new Blob([JSON.stringify({app:'glow-english',progress:S},null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a');a.href=url;a.download='glow-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 async function importGlow(e){try{const f=e.target.files[0];if(!f)return;if(f.size>65536)throw Error();const x=GlowProgress.validate(JSON.parse(await f.text()),lessonTotal());if(!confirm('Replace the Glow profile on this device with this backup? The original library is not changed.'))return;S={...S,...x};rollDay();save();document.getElementById('me-name').value=S.name;document.getElementById('voice-rate').value=S.rate;renderHomeBits();toast('Progress restored');}catch{toast('This is not a valid Glow progress backup.');}finally{e.target.value='';}}
 
@@ -1018,6 +1019,7 @@ function showView(v,{back=false}={}){
   window.scrollTo(0,0);
   if(v==='progress')renderProgress();
   if(v==='quizzes')startMix();
+  if(v==='starter')starterMenu();
   if(v==='me'){renderThemes();refreshProfile();}
   if(v==='achievements')renderAchievements();
   if(v==='home')renderHomeBits();
@@ -1093,8 +1095,8 @@ function openLesson(sec,i,back=false){
   else if(sec==="spelling"){ const p=PAIRS[i]; h='<span class="lvl">Spelling Pairs</span><h2 style="margin:.6rem 0">'+esc(p[0])+" / "+esc(p[1])+'</h2><div class="exbox prose"><p><strong>'+esc(p[0])+'</strong> — '+esc(p[2])+'</p><p><strong>'+esc(p[1])+'</strong> — '+esc(p[3])+'</p></div>'+quizHTML("spelling-"+i,"Fill the gap: "+p[4],[p[0],p[1]], (p[5].toLowerCase()===p[0]?0:1), "The correct word is ‘"+p[5]+"’.")+completeBtn(sec,i); }
   else if(sec==="life"){ const r=LIFE[i]; h='<span class="lvl">Real-Life English</span><h2 style="margin:.6rem 0">'+esc(r[0])+'</h2><h3 style="margin:.8rem 0 .3rem">Say it like this</h3><div class="exbox">'+r[1].map(p=>"<p>• "+esc(p)+"</p>").join("")+'</div><h3 style="margin:.8rem 0 .3rem">Mini dialogue</h3><div class="exbox prose">'+esc(r[2])+'</div><button class="btn" onclick="speakText(SAYREG[regSay(r[2])])">🔊 Hear the dialogue</button> <button class="btn coral" onclick="openTutor(\'chat\')">💬 Practise in chat</button>'+completeBtn(sec,i); }
   B.innerHTML=h;
-  const instructions={grammar:['Read the rule. Then choose one answer.','اقرأ القاعدة ثم اختر إجابة واحدة.'],reading:['Read the short text. Then pick the answer.','اقرأ النص القصير ثم اختر الإجابة.'],listening:['Play the audio first. Then choose an answer.','استمع أولاً، ثم اختر الإجابة.'],speaking:['Listen to an example. Then say it aloud.','استمع إلى المثال ثم قل الجملة بصوت عالٍ.'],writing:['Read the task. Then write your own answer.','اقرأ المطلوب ثم اكتب إجابتك.'],spelling:['Look at the words. Pick the one that fits.','انظر إلى الكلمتين واختر المناسبة.'],first:['Read the example and listen to it.','اقرأ المثال واستمع إليه.'],life:['Read the phrases, then hear the conversation.','اقرأ العبارات ثم استمع إلى المحادثة.']};
-  const h2=B.querySelector('h2');if(h2&&instructions[sec]){const [en,ar]=instructions[sec],tip=document.createElement('div');tip.className='lesson-steps';tip.innerHTML=`<p>${en}</p><details><summary>Instructions in Arabic · شرح بالعربي</summary><p lang="ar" dir="rtl">${ar}</p></details>`;h2.after(tip);}
+  const instructions={grammar:'Read the rule. Then choose one answer.',reading:'Read the short text. Then pick the answer.',listening:'Play the audio first. Then choose an answer.',speaking:'Listen to an example. Then say it aloud.',writing:'Read the task. Then write your own answer.',spelling:'Look at the words. Pick the one that fits.',first:'Read the example and listen to it.',life:'Read the phrases, then hear the conversation.'};
+  const h2=B.querySelector('h2');if(h2&&instructions[sec]){const en=instructions[sec],tip=document.createElement('div');tip.className='lesson-steps';tip.innerHTML=`<p>${en}</p>`;h2.after(tip);}
   const quiz=B.querySelector('.qbox');if(quiz){const extras=Array.from(B.children).filter(el=>el.matches('button')&&!el.classList.contains('primary'));if(extras.length){const d=document.createElement('details');d.className='lesson-more';d.innerHTML='<summary>Extra help</summary>';extras.forEach(x=>d.append(x));quiz.after(d);}}
   showView("lesson",{back}); currentLesson=[sec,i];
 }
@@ -1151,7 +1153,8 @@ function renderHomeBits(){
   if(S.level===0){const i=FIRST.findIndex((_,i)=>!isDone('first',i));if(i>=0)next=['first',i,FIRST[i][0]];}
   if(!next){const target=S.level??1;const ordered=[target,...LEVELS.map((_,i)=>i).filter(i=>i>target),...LEVELS.map((_,i)=>i).filter(i=>i<target)];outer:for(const level of ordered)for(const [sec,arr] of areas){const i=arr.findIndex((r,i)=>r[1]===level&&!isDone(sec,i));if(i>=0){next=[sec,i,arr[i][0]];break outer;}}}
   const nb=document.getElementById("next-lesson-btn"), nt=document.getElementById("next-lesson-text");
-  if(next){ nt.textContent="Next up: "+next[2]; nb.textContent='▶ Start'; nb.onclick=()=>openLesson(next[0],next[1]); }
+  if(S.level===0&&GLOW_BASICS.some((_,i)=>!isDone('starter',i))){nt.textContent='Next up: Your beginner path';nb.onclick=()=>showView('starter');nb.textContent='▶ Start';}
+  else if(next){ nt.textContent="Next up: "+next[2]; nb.textContent='▶ Start'; nb.onclick=()=>openLesson(next[0],next[1]); }
   else { nt.textContent="You have finished every lesson — outstanding! Revisit any section to revise."; nb.textContent="Revise lessons"; nb.onclick=()=>showView("learn"); }
   renderStats();
 }
@@ -1202,6 +1205,12 @@ document.getElementById("global-search").addEventListener("input",e=>{
 let mixQuestions=[],mixIndex=0,mixScore=0;
 function startMix(){const desired=S.level??1;const gs=GRAMMAR.filter(x=>Math.abs(x[1]-desired)<=1);const sample=a=>a[Math.floor(Math.random()*a.length)];const first=sample(gs), second=sample(gs.filter(r=>r!==first));const spell=sample(PAIRS), reading=sample(READING.filter(r=>Math.abs(r[1]-desired)<=1));mixQuestions=[...([first,second].filter(Boolean).map(x=>[x[4],x[5],x[6],x[7]])),['Fill the gap: '+spell[4],spell.slice(0,2),spell[5].toLowerCase()===spell[0].toLowerCase()?0:1,'The correct spelling is '+spell[5]+'.'],[reading[3],reading[4],reading[5],'Look for the detail mentioned in the question.',reading[2]],['Which request is more polite?',['Give me the address.','Could you tell me the address, please?','I need you the address.'],1,'Could you + base verb makes a polite request.']];mixIndex=mixScore=0;drawMix();}
 function drawMix(){const zone=document.getElementById('daily-quiz'),q=mixQuestions[mixIndex];if(!q){if(S.lastMix!==todayStr()){S.lastMix=todayStr();addXP(mixScore*2);}zone.innerHTML=`<h2>${mixScore} / ${mixQuestions.length} correct</h2><p class="small">Try another quiz or go back to your lessons.</p><div class="g-home-actions"><button class="btn primary" onclick="startMix()">Try another</button><button class="btn" onclick="showView('learn')">See lessons</button></div>`;return;}zone.innerHTML=`<p class="g-kicker">QUESTION ${mixIndex+1} / ${mixQuestions.length}</p>${q[4]?`<p class="exbox">${esc(q[4])}</p>`:''}<h2>${esc(q[0])}</h2><div class="g-extra">${q[1].map((option,i)=>`<button type="button" class="opt" data-answer="${i}">${esc(option)}</button>`).join('')}</div><div class="mix-feedback" aria-live="polite"></div>`;zone.querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>{const correct=Number(btn.dataset.answer)===q[2];if(correct)mixScore++;zone.querySelectorAll('[data-answer]').forEach((x,i)=>{x.disabled=true;if(i===q[2])x.classList.add('right');});if(!correct)btn.classList.add('wrong');const fb=zone.querySelector('.mix-feedback');fb.innerHTML=`<p>${correct?'Correct.':'Not quite.'} ${esc(q[3])}</p><button class="btn primary" type="button">${mixIndex===mixQuestions.length-1?'Finish':'Next question'}</button>`;fb.querySelector('button').onclick=()=>{mixIndex++;drawMix();};});}
+
+function starterMenu(){const zone=document.getElementById('starter-body');const next=GLOW_BASICS.findIndex((_,i)=>!isDone('starter',i));zone.innerHTML=`<div class="card glass"><h2>${next<0?'You finished the beginner path!':'Next: '+esc(GLOW_BASICS[next].title)}</h2><p class="small">${GLOW_BASICS.filter((_,i)=>isDone('starter',i)).length} of ${GLOW_BASICS.length} complete</p><button class="btn primary" onclick="starterLesson(${Math.max(0,next)},0)">${next<0?'Practise again':'Start lesson'}</button></div><details class="g-extra lesson-more"><summary>See all beginner lessons</summary>${GLOW_BASICS.map((r,i)=>`<button class="itemrow glass" onclick="starterLesson(${i},0)">${i+1}. ${esc(r.title)} ${isDone('starter',i)?'✓':''}</button>`).join('')}</details>`;}
+function starterLesson(i,step){const q=GLOW_BASICS[i],zone=document.getElementById('starter-body');if(!q)return starterMenu();const prefix=`<button class="btn small" onclick="starterMenu()">← Beginner lessons</button><article class="card glass g-extra starter-step"><p class="g-kicker">LESSON ${i+1} · STEP ${step+1} OF 3</p><h2>${esc(q.title)}</h2>`;
+ if(step===0){zone.innerHTML=prefix+`<p>Listen. Then say the sentence.</p><p class="exbox"><strong>${esc(q.model)}</strong></p><p>${esc(q.pattern)}</p><div class="g-home-actions"><button class="btn" onclick="speakText(GLOW_BASICS[${i}].model)">▶ Listen</button><button class="btn primary" onclick="starterLesson(${i},1)">Continue →</button></div></article>`;return;}
+ if(step===1){zone.innerHTML=prefix+`<p>Tap the words in order.</p><p class="exbox" id="built-sentence" aria-live="polite">Your sentence</p><div class="g-home-actions" id="starter-words"></div><p class="small" id="starter-note" aria-live="polite"></p><button class="btn" id="starter-clear">Start again</button></article>`;let next=0;const row=document.getElementById('starter-words');q.words.map((w,i)=>[w,i]).reverse().forEach(([word,k])=>{const b=document.createElement('button');b.className='btn';b.textContent=word;b.onclick=()=>{if(k!==next){document.getElementById('starter-note').textContent='Not yet. Listen to the example again if you need to.';return;}b.disabled=true;document.getElementById('built-sentence').textContent=q.words.slice(0,++next).join(' ');document.getElementById('starter-note').textContent='';if(next===q.words.length){row.replaceChildren();const go=document.createElement('button');go.className='btn primary';go.textContent='Continue';go.onclick=()=>starterLesson(i,2);row.append(go);}};row.append(b);});document.getElementById('starter-clear').onclick=()=>starterLesson(i,1);const play=document.createElement('button');play.className='btn';play.textContent='Hear example';play.onclick=()=>speakText(q.words.join(' '));document.getElementById('starter-clear').after(play);return;}
+ zone.innerHTML=prefix+`<p>Choose the answer.</p><h3>${esc(q.gap)}</h3>${q.choices.map((a,j)=>`<button class="opt" data-starter-choice="${j}">${esc(a)}</button>`).join('')}<div id="starter-note" aria-live="polite"></div></article>`;zone.querySelectorAll('[data-starter-choice]').forEach(b=>b.onclick=()=>{const note=document.getElementById('starter-note');if(Number(b.dataset.starterChoice)!==q.key){note.textContent='Try another answer. '+q.note;return;}markDone('starter',i,10);zone.querySelectorAll('[data-starter-choice]').forEach(el=>el.disabled=true);note.innerHTML=`<p>Correct. ${esc(q.note)}</p><button class="btn primary" onclick="starterMenu()">Finish lesson</button>`;});}
 
 /* ================= PROGRESS ================= */
 function renderProgress(){
@@ -1341,7 +1350,7 @@ for(const [key,r] of Object.entries(GlowSpeech.roles))roleChoice.add(new Option(
 const role=()=>GlowSpeech.roles[roleChoice.value], currentTurn=()=>role().steps[roleStep];
 function chatStart(){stopMic();roleStep=0;roleReady=false;document.getElementById('chat-log').replaceChildren();drawTurn(false);}
 function chatAdd(who,text){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;document.getElementById('chat-log').append(d);}
-function drawTurn(play){document.getElementById('role-mic-state').textContent='';const turn=currentTurn(),line=turn?.[0]||role().end;roleResult.replaceChildren();roleReady=false;roleAnswer.hidden=!turn;document.getElementById('role-type').open=false;document.getElementById('role-prompt').textContent=line;document.getElementById('role-status').textContent=turn?role().who+' · '+(roleStep+1)+' of '+role().steps.length:'Conversation complete';document.getElementById('role-ar').textContent=turn?GlowSpeech.tips[roleChoice.value][roleStep][0]:'انتهت المحادثة. جرّب موقفاً آخر.';chatAdd('tutor',line);if(play)speakText(line);}
+function drawTurn(play){document.getElementById('role-mic-state').textContent='';const turn=currentTurn(),line=turn?.[0]||role().end;roleResult.replaceChildren();roleReady=false;roleAnswer.hidden=!turn;document.getElementById('role-type').open=false;document.getElementById('role-prompt').textContent=line;document.getElementById('role-status').textContent=turn?role().who+' · '+(roleStep+1)+' of '+role().steps.length:'Conversation complete';document.getElementById('role-hint-text').textContent=turn?GlowSpeech.tips[roleChoice.value][roleStep]:'Try another situation when you are ready.';chatAdd('tutor',line);if(play)speakText(line);}
 function chatSend(spoken=false,transcript=''){const inp=document.getElementById('chat-input'),v=(spoken?transcript:inp.value).trim();if(!v||!currentTurn()||roleReady)return;inp.value='';chatAdd('me',v);const f=GlowSpeech.feedback(roleChoice.value,roleStep,v);document.getElementById('role-mic-state').textContent='';roleReady=f.ok;roleAnswer.hidden=true;roleResult.innerHTML=`<div class="card glass role-feedback"><h3>${f.ok?'✓ Good answer':'Try once more'}</h3><p class="small">${spoken?'I heard':'You wrote'}: “${esc(v)}”</p><p>${esc(f.note)}</p><p><strong>${f.ok?'Another natural way':'Try saying'}:</strong> “${esc(f.example)}”</p><button class="btn small" data-example>▶ Hear example</button> <button class="btn primary" data-role-next>${f.ok?'Continue →':'Try again'}</button>${f.ok?'':' <button class="btn small" data-role-skip>Skip this turn</button>'}</div>`;
  roleResult.querySelector('[data-example]').onclick=()=>speakText(f.example);
  const next=()=>{roleStep++;if(!currentTurn()&&f.ok)addXP(5);drawTurn(true);};
