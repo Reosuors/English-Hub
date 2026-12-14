@@ -1,0 +1,70 @@
+name: Smoke-test exact Glow desktop installers
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Actions build run to verify
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          name: glow-desktop-Windows
+          path: test-installer
+      - name: Install and launch the Windows release package
+        shell: pwsh
+        env:
+          GLOW_PREVIEW: '1'
+        run: |
+          $exe = (Resolve-Path 'test-installer/GlowEnglish-Setup.exe').Path
+          Get-FileHash $exe -Algorithm SHA256
+          $dest = Join-Path $env:RUNNER_TEMP 'Glow-QA'
+          $install = Start-Process -PassThru -Wait -FilePath $exe -ArgumentList @('/S', "/D=$dest")
+          if ($install.ExitCode -ne 0) { throw "Installer exited $($install.ExitCode)" }
+          $app=Join-Path $dest 'glow-english.exe'
+          if (!(Test-Path $app)) { throw 'App missing after install' }
+          $p=Start-Process -PassThru -FilePath $app -ArgumentList @('--remote-debugging-port=19277','--disable-gpu')
+          try { node scripts/desktop-smoke.mjs; if ($LASTEXITCODE -ne 0) { throw 'Windows application smoke failed' } }
+          finally { Stop-Process -Id $p.Id -ErrorAction SilentlyContinue }
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          name: glow-desktop-macOS
+          path: test-installer
+      - name: Mount and launch the macOS release package
+        env:
+          GLOW_PREVIEW: '1'
+        run: |
+          shasum -a 256 test-installer/GlowEnglish.dmg
+          hdiutil verify test-installer/GlowEnglish.dmg
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/glow-dmg" test-installer/GlowEnglish.dmg
+          trap 'hdiutil detach -force "$RUNNER_TEMP/glow-dmg" || true' EXIT
+          app=$(find "$RUNNER_TEMP/glow-dmg" -maxdepth 1 -name '*.app' -type d -print -quit)
+          test -n "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          exe=$(find "$app/Contents/MacOS" -maxdepth 1 -type f -print -quit)
+          lipo -archs "$exe" | grep -E 'x86_64.*arm64|arm64.*x86_64'
+          "$exe" --remote-debugging-port=19277 --disable-gpu &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; hdiutil detach -force "$RUNNER_TEMP/glow-dmg" || true' EXIT
+          node scripts/desktop-smoke.mjs
