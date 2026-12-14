@@ -59,6 +59,11 @@ jobs:
           APK=$(find release -name '*.apk' -print -quit)
           "$BT/apksigner" verify --verbose --print-certs "$APK"
           "$BT/aapt2" dump badging "$APK" | sed -n '1,8p'
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            EXPECTED=c98f496f3b0354ca17232ce2fdd7fd54666dfd394e1959a24b77539c166ac4a9
+            ACTUAL=$("$BT/apksigner" verify --print-certs "$APK" | awk '/certificate SHA-256 digest:/ {print $NF; exit}')
+            test "$ACTUAL" = "$EXPECTED" || { echo 'Signing certificate differs from the previous official Android app. Do not publish it as an in-place update.'; exit 1; }
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: glow-android-web
