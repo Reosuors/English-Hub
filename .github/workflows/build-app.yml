@@ -1,6 +1,11 @@
 name: Build Glow English Android and Web
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Build the signed official Android APK
+        type: boolean
+        default: false
   push:
     tags: ['v*']
 permissions:
@@ -29,18 +34,18 @@ jobs:
           npx cap add android
           npx cap sync android
       - name: Build distinct Android preview (non-release branches)
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        if: ${{ !startsWith(github.ref, 'refs/tags/') && !inputs.release }}
         run: |
           GLOW_PREVIEW=1 python3 scripts/native-android.py
           (cd android && ./gradlew assembleDebug)
           cp android/app/build/outputs/apk/debug/app-debug.apk release/GlowEnglish-Android-Preview.apk
       - name: Build signed Android app for the tagged release
-        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        if: ${{ startsWith(github.ref, 'refs/tags/') || inputs.release }}
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.GLOW_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.GLOW_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.GLOW_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.GLOW_KEY_PASSWORD }}
         run: |
           test -n "$KEYSTORE_BASE64" || { echo 'No persistent Android signing key configured. Do not rotate the signing identity as a fallback.'; exit 1; }
           export KEYSTORE_FILE="$RUNNER_TEMP/glow.jks"
@@ -50,7 +55,7 @@ jobs:
           test "$VERSION_NAME" = "$(node -p 'require("./package.json").version')"
           export VERSION_CODE="$(node -p 'const [a,b,c]=process.env.VERSION_NAME.split(".").map(Number); a*1000000+b*1000+c')"
           python3 scripts/native-android.py
-          python3 scripts/configure-android.py
+          GLOW_OFFICIAL=1 python3 scripts/configure-android.py
           (cd android && ./gradlew assembleRelease)
           cp android/app/build/outputs/apk/release/app-release.apk release/GlowEnglish.apk
       - name: Verify Android signature and package
@@ -59,10 +64,10 @@ jobs:
           APK=$(find release -name '*.apk' -print -quit)
           "$BT/apksigner" verify --verbose --print-certs "$APK"
           "$BT/aapt2" dump badging "$APK" | sed -n '1,8p'
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            EXPECTED=c98f496f3b0354ca17232ce2fdd7fd54666dfd394e1959a24b77539c166ac4a9
+          if [[ "$GITHUB_REF" == refs/tags/* || "${{ inputs.release }}" == "true" ]]; then
+            EXPECTED=a13bf4ddbca9ceb49c19325951a8bde6a13108b6c8d899c20892ab78cdbc3eb1
             ACTUAL=$("$BT/apksigner" verify --print-certs "$APK" | awk '/certificate SHA-256 digest:/ {print $NF; exit}')
-            test "$ACTUAL" = "$EXPECTED" || { echo 'Signing certificate differs from the previous official Android app. Do not publish it as an in-place update.'; exit 1; }
+            test "$ACTUAL" = "$EXPECTED" || { echo 'Signing certificate differs from the retained Glow English release key. Do not publish.'; exit 1; }
           fi
       - uses: actions/upload-artifact@v4
         with:

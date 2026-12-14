@@ -47,3 +47,10 @@ android {
 """
     app_gradle.write_text(g)
 print("Android signing configured; keystore present:", bool(os.environ.get("KEYSTORE_FILE")))
+
+if os.environ.get("GLOW_OFFICIAL") == "1":
+    g = app_gradle.read_text()
+    g2 = re.sub(r'applicationId\s+"com\.ahmad\.englishhub"', 'applicationId "com.glowenglish.app"', g)
+    assert g2 != g or 'com.glowenglish.app' in g, "applicationId not found"
+    app_gradle.write_text(g2)
+    print("Official applicationId set: com.glowenglish.app")
