@@ -1,16 +1,16 @@
 {
-  "name": "english-hub-desktop",
-  "productName": "English Hub",
-  "version": "1.0.0",
-  "description": "English Hub \u2014 Interactive British English learning desktop app",
+  "name": "english-hub",
+  "productName": "Glow English",
+  "version": "1.1.0",
+  "description": "Glow English · British English learning",
   "author": "Ahmad",
-  "main": "main.js",
+  "main": "electron/main.js",
   "private": true,
   "scripts": {
     "start": "electron ."
   },
   "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.0.0"
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
   }
 }

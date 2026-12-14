@@ -1,0 +1,8 @@
+<resources>
+ <string name="glow_widget_label">Glow English</string>
+ <string name="glow_widget_description">Daily XP, lesson progress, and your active learning streak</string>
+ <plurals name="glow_streak"><item quantity="one">%d day streak</item><item quantity="other">%d day streak</item></plurals>
+ <string name="glow_widget_stats">%1$d/20 XP today · %2$d/%3$d lessons</string>
+ <string name="glow_widget_default_streak">0 day streak</string>
+ <string name="glow_widget_default_stats">0/20 XP today · 0 lessons</string>
+</resources>

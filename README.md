@@ -1,92 +1,28 @@
-# English Hub — مركز تعلّم الإنجليزية
+# Glow English
 
-تطبيق تفاعلي لتعلّم اللغة الإنجليزية (البريطانية) خطوة بخطوة للناطقين بالعربية — من مستوى ما قبل التأسيس (Pre-Entry) حتى المستوى الثاني (Level 2)، متاح على **الويب، أندرويد، آيفون (PWA)، ويندوز، وماك** مع ملفات مصدرية نظيفة سهلة التعديل.
+Glow English is a British English learning app from Pre-Entry to Level 2. It keeps English Hub's existing library and adds a redesigned home, lessons, mixed quizzes, spaced flashcard review, guided voice roleplay, and a choice of two dark and two light themes.
 
-An interactive British English learning app for Arabic speakers (Pre-Entry to Level 2), available on **Web, Android, iPhone (PWA), Windows, and macOS** — built on pure HTML, CSS, and ES Modules with automated multi-platform GitHub Actions builds.
+## Run the website locally
 
-🌐 **تطبيق الويب / Live Web App:** https://english-hub.sites.tab.bot/  
-⬇️ **صفحة التحميل / Download Page:** https://english-hub-download.sites.tab.bot/
-
----
-
-## ⬇️ روابط التحميل الدائمة | Permanent Download Links (Latest Release)
-
-الروابط التالية تشير دائماً إلى آخر إصدار مبني تلقائياً:
-
-| المنصة / Platform | الملف / Asset | الرابط الدائم / Direct Link |
-|---|---|---|
-| 🤖 **Android (APK)** | `EnglishHub.apk` | https://github.com/Reosuors/English-Hub/releases/latest/download/EnglishHub.apk |
-| 🪟 **Windows (x64 Installer)** | `EnglishHub-Setup.exe` | https://github.com/Reosuors/English-Hub/releases/latest/download/EnglishHub-Setup.exe |
-| 🍏 **macOS (Universal DMG)** | `EnglishHub.dmg` | https://github.com/Reosuors/English-Hub/releases/latest/download/EnglishHub.dmg |
-| 📦 **Web Source (52 files ZIP)** | `EnglishHub-Web.zip` | https://github.com/Reosuors/English-Hub/releases/latest/download/EnglishHub-Web.zip |
-| 🍎 **iPhone & iPad (PWA)** | Safari → Add to Home Screen | https://english-hub.sites.tab.bot/ |
-
----
-
-## 📁 هيكل الملفات | File Layout
-
-جميع ملفات الموقع الـ 52 موجودة مباشرة في الجذر لتسهيل التعديل المباشر بدون أي خطوة بناء معقدة:
-
-```
-.
-├── index.html                   # الصفحة الرئيسية ونقطة دخول التطبيق / Main app entry
-├── download.html                # صفحة التحميل لجميع الأجهزة / Multi-platform download page
-├── manifest.json                # إعدادات تطبيق الويب (PWA) / Web App Manifest
-├── sw.js                        # Service Worker للعمل بدون إنترنت / Offline cache
-├── icon.svg                     # أيقونة التطبيق المتجهة / Vector icon
-├── css/styles.css               # جميع التنسيقات والثيمات / Styles & themes
-├── fonts/jakarta-latin.woff2    # خط Plus Jakarta Sans المحلي / Bundled webfont
-├── icons/                       # أيقونات iOS و Android و Desktop / PNG icons
-├── js/                          # منطق التطبيق وصفحاته ودروسه (pages/, data/)
-├── package.json                 # سكربت تجهيز ملفات الويب (npm run build)
-├── capacitor.config.json        # إعدادات تطبيق أندرويد (Capacitor)
-├── electron/                    # إعدادات تطبيق سطح المكتب (Windows & macOS)
-│   ├── main.js
-│   ├── package.json
-│   └── electron-builder.json
-├── scripts/
-│   ├── stage-web.mjs            # نسخ ملفات الويب الـ 52 فقط إلى www/
-│   ├── configure-android.py     # إعداد التوقيع ورقم الإصدار لأندرويد في CI
-│   └── publish-release.sh       # نشر الملفات تلقائياً على GitHub Releases
-└── .github/workflows/
-    ├── build-app.yml            # بناء Android APK + EnglishHub-Web.zip
-    └── build-desktop.yml        # بناء Windows .exe + macOS .dmg
+```sh
+npm test
+npm run build
+python3 -m http.server 8080 --directory www
 ```
 
----
+Open `http://localhost:8080` to use the app. Open `http://localhost:8080/download.html` for the separate download website. Vercel's included config also serves `/download`. The download page does not ship inside Android or desktop. Its installer links remain disabled until `release-assets.json` is set to the reviewed release tag and lists the actual verified assets.
 
-## 🛠️ التعديل والتشغيل محلياً | Local Editing & Preview
+## Progress and speech
 
-لا يحتاج تعديل الموقع لأي تثبيت معقّد:
-1. عدّل الملفات مباشرة (`js/data/` للدروس، `js/pages/` للصفحات، `css/styles.css` للتصميم).
-2. شغّل خادماً محلياً من مجلد المشروع:
+- Existing Bright English Hub data uses the same `brightEnglishHub2` storage key. The original modular site's `elh.v1` data remains separate and is available in **Profile → Progress and original library** on the original site origin. No automatic cross-origin migration or sync. Export progress before changing the install or origin. Do not uninstall the old app to test the preview.
+- The desktop app preserves `app://english-hub` and looks for the prior `English Hub` storage folder. Progress export/import is available in both app generations using their own file formats.
+- On Android, grant the microphone only when prompted for speaking. The Android or browser speech service may process audio online. Built-in coaching is based on guided prompts and rules; transcript matching is not pronunciation grading. Local recording playback is available where the underlying WebView/browser supports it. iPhone and iPad use the installable Safari web app, not a native App Store package. PWA installs cannot include the Android widget or a native iPhone widget.
+- Android: after opening the app once, long-press your home screen and add **Glow English** from Widgets. It reads the app's actual daily XP, completed lessons and current streak. It refreshes when progress changes and periodically at the launcher/OS's schedule. The preview uses a separate package, so its widget shows preview progress only.
 
-```bash
-python3 -m http.server 8080
-# أو / or
-npx serve .
-```
+## Build and release
 
-3. عند الدفع إلى الفرع `main`، تقوم **GitHub Actions** تلقائياً ببناء ونشر إصدار جديد (`v1.0.<run_number>`) يشمل أندرويد وويندوز وماك وملف الويب المضغوط.
+Both GitHub Actions workflows build artifacts only. They never publish a GitHub Release on their own. Review builds before release, use the same version on every platform, verify installer signatures and download links, then publish and update the standalone download site's manifest. Use release tag `v1.1.0` for the current source version. No release tag has been created by the preview work.
 
----
-
-## 🔐 النشر على Google Play (إضافة مفتاح التوقيع لاحقاً) | Release Signing for Google Play
-
-لأسباب أمنية، لا يتم وضع أي مفتاح توقيع خاص (`*.jks` / `*.keystore`) داخل هذا المستودع العام. حالياً يقوم البناء التلقائي بتوقيع ملف `EnglishHub.apk` بمفتاح مؤقت (ephemeral keystore) مناسب للتثبيت المباشر على أندرويد.
-
-إذا رغبت لاحقاً بنشر **English Hub** على **Google Play** أو الحفاظ على توقيع ثابت للتحديثات فوق النسخ السابقة:
-1. أنشئ مفتاح توقيع محلياً على جهازك:
-   ```bash
-   keytool -genkeypair -v -keystore englishhub-release.jks -alias englishhub -keyalg RSA -keysize 2048 -validity 10000
-   ```
-2. حوّله إلى Base64:
-   ```bash
-   base64 -w 0 englishhub-release.jks
-   ```
-3. أضف المتغيرات التالية في **Settings → Secrets and variables → Actions → New repository secret**:
-   - `KEYSTORE_BASE64`: محتوى الملف بترميز Base64
-   - `KEYSTORE_PASSWORD`: كلمة مرور الـ Keystore
-   - `KEY_ALIAS`: اسم المفتاح (مثلاً `englishhub`)
-   - `KEY_PASSWORD`: كلمة مرور المفتاح
-4. في البناء التالي سيستخدم الـ Workflow مفتاحك الخاص تلقائياً بدون أي تعديل إضافي.
+- **Android preview:** Node.js 22, JDK 21, Android SDK 36. Run `GLOW_NATIVE=1 npm run build`, install Capacitor core/CLI/Android 8.5.1, run `npx cap add android`, then `GLOW_PREVIEW=1 python3 scripts/native-android.py`, `npx cap sync android`, and `./gradlew assembleDebug` from `android/`. The preview APK has its own Android ID and does not overwrite older English Hub apps.
+- **Android release:** configure a persistent keystore via the GitHub Actions secret configuration. Verify its certificate matches the previous official APK before offering a seamless update; a differently signed APK won't upgrade in place. Do not work around the mismatch by telling users to uninstall without backing up. Store publishing is a separate process.
+- **Desktop:** `npm run build && node scripts/stage-desktop.mjs`; from `desktop-app`, run `npm ci` and `npx electron-builder --linux AppImage --x64 --config electron/electron-builder.json --publish never` for Linux. The Windows and macOS jobs use their respective hosted runners; their builds are unsigned/ad-hoc unless proper platform signing and notarisation are configured. Run installer and microphone checks on real platforms before distribution.

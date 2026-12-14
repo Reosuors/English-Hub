@@ -1,0 +1,8 @@
+const test=require('node:test'); const a=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');
+const ctx={};vm.createContext(ctx);
+for(const f of ['glow-progress','glow-speaking','glow-lessons'])vm.runInContext(fs.readFileSync(`js/${f}.js`,'utf8'),ctx);
+const p=ctx.GlowProgress,s=ctx.GlowSpeech;
+test('streak remains active for yesterday, resets after a missed day',()=>{const t=new Date(2026,11,14,10); a.equal(p.streak(8,'Sun Dec 13 2026',t),8);a.equal(p.streak(8,'Sat Dec 12 2026',t),0);a.equal(p.streak(8,'Mon Dec 14 2026',t),8);});
+test('compare normalises apostrophes and uses order and repetition',()=>{a.equal(s.compare('It’s nice to meet you.','its nice to meet you').pct,100);a.equal(s.compare('want to go to Manchester','want go to Manchester').pct,80);a.equal(s.compare('tea with milk','milk with tea').pct,33);a.equal(s.compare('the bus','the bus the bus').pct,50);});
+test('backup rejects another app and restores Glow records only',()=>{a.throws(()=>p.validate({progress:{xp:0}},50));const b=p.validate({app:'glow-english',progress:{name:'Alex',xp:14,done:{'grammar:0':1,'../../oops':1},streak:2,level:1,rate:'1',review:{'0':{n:2,due:100}}}},50);a.equal(b.done['grammar:0'],1);a.equal(Object.keys(b.done).length,1);a.equal(b.review['0'].n,2);a.equal(b.xp,14);});
+test('new lessons and roleplays have a playable answer or model',()=>{a.equal(Object.keys(s.roles).length,4);for(const r of Object.values(s.roles))for(const [prompt,check,model] of r.steps){a.ok(prompt);a.ok(check.test(model));}for(const [opts,key] of vm.runInContext('GLOW_NEW.grammar.map(r=>[r[5],r[6]])',ctx))a.ok(opts[key]);});

@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const dir=resolve(process.argv[2]||resolve(root,'desktop-app'));
+const input=JSON.parse(fs.readFileSync(resolve(root,'electron/package.json')));
+fs.mkdirSync(resolve(dir,'electron'),{recursive:true});
+fs.rmSync(resolve(dir,'www'),{recursive:true,force:true});
+fs.cpSync(resolve(root,'www'),resolve(dir,'www'),{recursive:true,filter:src=>!['download.html','release-assets.json'].some(n=>src.endsWith('/'+n)||src.endsWith('\\'+n))});
+for(const file of ['main.js','electron-builder.json'])fs.copyFileSync(resolve(root,'electron',file),resolve(dir,'electron',file));
+fs.copyFileSync(resolve(root,'icons/icon-512.png'),resolve(dir,'electron/icon.png'));
+fs.writeFileSync(resolve(dir,'package.json'), JSON.stringify(input,null,2)+'\n');
+fs.copyFileSync(resolve(root,'electron/package-lock.json'),resolve(dir,'package-lock.json'));

@@ -8,6 +8,10 @@ const out = path.join(root, 'www');
 
 const WEB_ENTRIES = [
   'index.html',
+  'download.html',
+  'release-assets.json',
+  'classic.html',
+  'art',
   'manifest.json',
   'sw.js',
   'icon.svg',
@@ -35,7 +39,9 @@ function copyEntry(src, dst) {
   }
 }
 
+const nativeOnly = process.env.GLOW_NATIVE === "1";
 for (const entry of WEB_ENTRIES) {
+  if (nativeOnly && ["download.html","release-assets.json"].includes(entry)) continue;
   const src = path.join(root, entry);
   if (!fs.existsSync(src)) {
     throw new Error(`Missing required web asset: ${entry}`);

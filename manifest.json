@@ -1,13 +1,13 @@
 {
-  "name": "English Learning Hub",
-  "short_name": "English Hub",
+  "name": "Glow English",
+  "short_name": "Glow English",
   "description": "Learn English step by step: Pre-Entry to Level 2. British English.",
-  "start_url": "./#/",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#111113",
-  "theme_color": "#111113",
+  "background_color": "#0d0b16",
+  "theme_color": "#0d0b16",
   "lang": "en-GB",
   "categories": [
     "education"
@@ -36,5 +36,6 @@
       "sizes": "any",
       "type": "image/svg+xml"
     }
-  ]
+  ],
+  "id": "./"
 }
