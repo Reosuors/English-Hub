@@ -22,7 +22,7 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 
-app.setPath('userData', path.join(app.getPath('appData'), process.env.GLOW_PREVIEW === '1' ? 'Glow English Preview' : 'English Hub'));
+app.setPath('userData', path.join(app.getPath('appData'), process.env.GLOW_PREVIEW === '1' || require('../package.json').glowPreview === true ? 'Glow English Preview' : 'English Hub'));
 
 function createWindow() {
   const iconPath = path.join(WEB_ROOT, 'icons', 'icon-512.png');
